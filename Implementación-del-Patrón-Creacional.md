@@ -1,34 +1,40 @@
-Módulo: Procesamiento de Órdenes (AfinaMercado)
+# Implementación del Patrón Creacional — Módulo de Órdenes
 
-Problema:
-La creación de una orden mezclaba validación de disponibilidad del
-instrumento, cálculo del total (incluyendo garantía opcional) y
-notificación al comprador, todo dentro de la vista.
+## El problema
 
-Solución arquitectónica:
+Antes de este refactor, crear una orden significaba meter en la vista de
+Django todo junto: revisar si el instrumento seguía disponible, calcular
+el total, sumar la garantía si aplicaba, y avisarle al comprador. Todo
+mezclado, difícil de testear y difícil de cambiar sin romper algo.
 
-- Service Layer: OrdenService orquesta el flujo completo de creación
-  de la orden, sin conocer los detalles de validación ni de notificación.
+## La solución
 
-- Builder (patrón creacional): OrdenBuilder construye la Orden paso a
-  paso (Fluent Interface), validando disponibilidad de cada instrumento
-  y datos obligatorios (comprador, líneas, dirección de envío) ANTES
-  de permitir guardar en base de datos.
+Dividimos el flujo en tres piezas con responsabilidades separadas:
 
-- Factory (patrón creacional): NotificadorFactory decide en tiempo de
-  ejecución si se debe notificar por email real (PROD) o simplemente
-  imprimir en consola (DEV), según la variable de entorno ENV_TYPE.
-  El resto del código nunca sabe cuál implementación está usando.
+**OrdenService** — es el que recibe la orden desde la vista y decide el
+orden de los pasos: primero construye la orden, después notifica. No
+valida nada él mismo, solo coordina.
 
-Diagrama:
+**OrdenBuilder** (patrón Builder) — vive en domain/orden_builder.py.
+Arma la orden pieza por pieza (comprador, líneas, garantía, envío) y
+solo cuando se llama a .build() revisa que todo esté completo y válido.
+Si un instrumento ya fue vendido o falta algún dato obligatorio, lanza
+un error antes de que se guarde nada en la base de datos.
 
-Vista (CrearOrdenView)
-    -> OrdenService
-        -> OrdenBuilder      (valida y arma los datos de la orden)
-        -> NotificadorFactory (decide cómo notificar)
+**NotificadorFactory** (patrón Factory) — vive en
+infra/notificador_factory.py. Decide si notificar por consola (mientras
+desarrollamos) o por email real (en producción), según la variable de
+entorno ENV_TYPE. La ventaja es que ni la vista ni el service necesitan
+saber cuál de las dos se está usando.
 
-Beneficio:
-La vista queda con menos de 15 líneas y sin lógica de negocio.
-Toda regla de validación vive en el dominio (OrdenBuilder), y el
-cambio de comportamiento de notificación (DEV/PROD) no requiere
-tocar el Service ni la Vista.
+## Diagrama
+
+<img width="2720" height="1880" alt="flujo_view_service_builder_factory (1)" src="https://github.com/user-attachments/assets/e3d0bd30-dfb5-4896-8554-2a332ac4eda7" />
+
+
+## Por qué esto es mejor
+
+La vista (CrearOrdenView) quedó con menos de 15 líneas y sin ninguna
+regla de negocio adentro. Si mañana cambia la forma de calcular el
+total, solo se toca el Builder. Si cambia el proveedor de email, solo
+se toca la Factory. Nada de esto obliga a tocar la vista.
