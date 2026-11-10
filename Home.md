@@ -6,7 +6,7 @@ Marketplace de instrumentos musicales usados. Proyecto de Arquitectura de Softwa
 
 1. [Implementación del Patrón Creacional](https://github.com/Danimuneton/AfinaMercado/wiki/Implementaci%C3%B3n-del-Patr%C3%B3n-Creacional) (Entrega 1)
 2. [Migración a Microservicios (Strangler Pattern) - Taller 2](https://github.com/Danimuneton/AfinaMercado/wiki/Migraci%C3%B3n-a-Microservicios-%28Strangler-Pattern%29--Taller-2)
-3. [Entrega 2: Migración a Microservicios, Integración y Resiliencia](https://github.com/Danimuneton/AfinaMercado/wiki/Entrega-2%3A-Migraci%C3%B3n-a-Microservicios%2C-Integraci%C3%B3n-y-Resiliencia)
+3. [Entrega 2: Migración a Microservicios, Integración y Resiliencia](https://github.com/Danimuneton/AfinaMercado/wiki/Entrega-2-Migraci%C3%B3n-a-Microservicios%2C-Integraci%C3%B3n-y-Resiliencia)
 
 ## Documentos en el repositorio
 
